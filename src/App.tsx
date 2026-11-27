@@ -5,7 +5,7 @@ import { AppBackground, TiltCard, Button, Alert, Spinner } from '@/components/ui
 import { MandatoryPasswordGate } from '@/components/ChangePasswordModal'
 import {
   Store, Smartphone, Receipt, ChefHat, ShieldCheck, TrendingUp,
-  RotateCcw, ArrowRight, MapPin, PackageCheck, Flame, Eye, EyeOff, Lock, HelpCircle,
+  RotateCcw, ArrowRight, MapPin, PackageCheck, Flame, Eye, EyeOff, Lock, HelpCircle, Sparkles,
 } from 'lucide-react'
 import { SalesmanApp } from '@/apps/salesman/SalesmanApp'
 import { AdminApp } from '@/apps/admin/AdminApp'
@@ -99,18 +99,25 @@ function Login() {
     setError(null)
   }
 
-  const doLogin = async (idInput: string, pw: string) => {
+  const doLogin = async (idInput: string, pw: string, expectedRole: Role = selectedRole) => {
     setError(null)
     setInfo(null)
     setBusy(true)
     try {
-      await signIn(idInput, pw, selectedRole)
+      await signIn(idInput, pw, expectedRole)
       window.location.reload()
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Sign in failed')
     } finally {
       setBusy(false)
     }
+  }
+
+  const enterSandbox = (acc: (typeof SANDBOX_ACCOUNTS)[number]) => {
+    setSelectedRole(acc.role)
+    setIdentifier(acc.username)
+    setPassword(acc.password)
+    doLogin(acc.username, acc.password, acc.role)
   }
 
   return (
@@ -327,11 +334,48 @@ function Login() {
               </div>
             )}
           </TiltCard>
+
+          {isLocalMode && (
+            <div className="glass-panel rounded-2xl p-4 border border-emerald-200/90 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <Sparkles className="w-4 h-4 text-emerald-700" />
+                  <p className="text-xs font-bold uppercase tracking-wider text-emerald-900">
+                    Recruiter &amp; Evaluator Sandbox Mode
+                  </p>
+                </div>
+                <span className="text-[11px] font-medium text-stone-500">Isolated browser data · 1-click portal tour</span>
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                {SANDBOX_ACCOUNTS.map((acc) => (
+                  <button
+                    key={acc.username}
+                    type="button"
+                    disabled={busy}
+                    onClick={() => enterSandbox(acc)}
+                    className="text-left px-3 py-2 rounded-xl border border-emerald-200 bg-white/95 hover:bg-emerald-50 hover:border-emerald-400 transition-all"
+                  >
+                    <p className="text-xs font-bold text-stone-900 truncate">{acc.label}</p>
+                    <p className="text-[10px] font-mono text-emerald-800 truncate">{acc.username}</p>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </div>
   )
 }
+
+const SANDBOX_ACCOUNTS: { label: string; username: string; password: string; role: Role }[] = [
+  { label: 'Field Sales (TN)', username: 'salesman_a', password: 'Sarvam@SalesTN#26', role: 'salesman' },
+  { label: 'Field Sales (KA)', username: 'salesman_b', password: 'Sarvam@SalesKA#26', role: 'salesman' },
+  { label: 'Kitchen & Production', username: 'production', password: 'Sarvam@Kitchen#26', role: 'production' },
+  { label: 'Billing & Dispatch', username: 'admin', password: 'Sarvam@Admin#26', role: 'admin' },
+  { label: 'Accounts & Audit', username: 'auditor', password: 'Sarvam@Audit#26', role: 'auditor' },
+  { label: 'Owner Desk', username: 'owner', password: 'Sarvam@Owner#26', role: 'owner' },
+]
 
 function Shell() {
   const { user, loading } = useAuth()
@@ -341,16 +385,65 @@ function Shell() {
   return <RoleShell />
 }
 
+function SandboxTourBar({ currentUsername }: { currentUsername: string }) {
+  const [busy, setBusy] = useState(false)
+  const switchTo = async (acc: (typeof SANDBOX_ACCOUNTS)[number]) => {
+    setBusy(true)
+    try {
+      await signIn(acc.username, acc.password, acc.role)
+      window.location.reload()
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <div className="bg-stone-950 text-stone-200 px-4 py-2 text-xs border-b border-stone-800 print:hidden">
+      <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
+        <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-300">
+          <Sparkles className="w-3.5 h-3.5" /> Evaluator Sandbox · Switch Department:
+        </span>
+        <div className="flex flex-wrap items-center gap-1.5">
+          {SANDBOX_ACCOUNTS.map((acc) => {
+            const active = acc.username === currentUsername
+            return (
+              <button
+                key={acc.username}
+                type="button"
+                disabled={busy || active}
+                onClick={() => switchTo(acc)}
+                className={`px-2.5 py-1 rounded-lg font-semibold transition-colors ${
+                  active
+                    ? 'bg-emerald-600 text-white'
+                    : 'bg-stone-800 text-stone-300 hover:bg-stone-700 hover:text-white'
+                }`}
+              >
+                {acc.label}
+              </button>
+            )
+          })}
+        </div>
+      </div>
+    </div>
+  )
+}
+
 function RoleShell() {
   const { user } = useAuth()
   if (!user) return null
+  let app = null
   switch (user.role) {
-    case 'salesman': return <SalesmanApp />
-    case 'admin': return <AdminApp />
-    case 'production': return <ProductionApp />
-    case 'auditor': return <AuditorApp />
-    case 'owner': return <OwnerApp />
+    case 'salesman': app = <SalesmanApp />; break
+    case 'admin': app = <AdminApp />; break
+    case 'production': app = <ProductionApp />; break
+    case 'auditor': app = <AuditorApp />; break
+    case 'owner': app = <OwnerApp />; break
   }
+  return (
+    <>
+      {isLocalMode && <SandboxTourBar currentUsername={user.username} />}
+      {app}
+    </>
+  )
 }
 
 export default function App() {

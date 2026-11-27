@@ -10,6 +10,14 @@ Two operational loops meet at finished-goods inventory and feed the tamper-evide
 - **Kitchen & Production loop:** Supplier raw/packaging purchases (weighted-average cost) → BOM-driven batch production (`Murukku 200g`, `Murukku 500g`, `Madras Mixture 200g`, `Nendran Banana Chips 200g`, `Ghee Mysore Pak 250g`) with `kg`/`g` & `l`/`ml` conversions → Planned-vs-actual variance (`±3%` configurable tolerance) & Mass-Balance Loss Forensics → Per-packet cost & margin.
 - **Role-Gated Authentication & Staff Provisioning:** Department-verified login portals (`Field Sales`, `Billing & Dispatch`, `Kitchen & Production`, `Accounts & Audit`, `Owner Desk`) plus Owner/Admin **Staff & Access** provisioning with temporary credential slips, mandatory first-login password setup, self-service password change, and instant account deactivation.
 
+## Live Demo & Evaluator Access (GitHub Pages)
+
+The hosted demo at **https://shri-varshan.github.io/sri-sarvam-snacks-erp/** runs in **isolated browser sandbox mode** (`VITE_LOCAL_MODE=true`), preloaded with the complete Sri Sarvam Snacks raw-to-finished catalog and ledger so reviewers can test all 5 departments safely without affecting the live shop database:
+
+- On the login page, use the **Recruiter & Evaluator Sandbox Mode** card to enter any department portal in 1 click.
+- Once inside any portal, use the top **Evaluator Sandbox · Switch Department** bar to tour **Field Sales (TN / KA) → Kitchen & Production → Billing & Dispatch → Accounts & Audit → Owner Desk** seamlessly.
+- In production (`VITE_LOCAL_MODE=false` with Supabase), sandbox controls are automatically hidden and strict department-verified authentication is enforced.
+
 ## Stack & Security Architecture
 
 - **Frontend:** React 18, TypeScript, Vite, Tailwind CSS
