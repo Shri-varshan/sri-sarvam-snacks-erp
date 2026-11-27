@@ -170,9 +170,12 @@ export function AdminApp() {
       <AppBackground accent="stone" />
       <header className="bg-gradient-to-r from-stone-900 via-stone-900 to-emerald-950 text-white px-6 py-3.5 sticky top-0 z-20 shadow-lg print:hidden">
         <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <p className="font-bold tracking-tight">{shopName} — Admin &amp; Billing</p>
-            <p className="text-xs text-stone-300">Orders, GST invoices, dispatch &amp; collections</p>
+          <div className="flex items-center gap-3">
+            <img src={`${import.meta.env.BASE_URL}logo.png`} alt="Sri Sarvam Snacks" className="w-10 h-10 rounded-full object-contain bg-white/95 p-0.5 shrink-0" />
+            <div>
+              <p className="font-bold tracking-tight">{shopName} — Admin &amp; Billing</p>
+              <p className="text-xs text-stone-300">Orders, GST invoices, dispatch &amp; collections</p>
+            </div>
           </div>
           <div className="flex items-center gap-3">
             <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/10 text-xs tabular-nums">
@@ -423,10 +426,13 @@ function InvoicePrint({ invoice, onClose }: { invoice: InvoiceRow; onClose: () =
       <div className="max-w-2xl mx-auto bg-white rounded-xl shadow-lg print:shadow-none" id="invoice-print">
         <div className="p-8">
           <div className="flex justify-between items-start border-b-2 border-stone-900 pb-4">
-            <div>
-              <h2 className="text-xl font-bold">{company?.company_name ?? 'Sri Sarvam Snacks'}</h2>
-              <p className="text-sm text-stone-600">Manufacturer of South Indian snacks</p>
-              <p className="text-sm text-stone-600">GSTIN: {company?.gstin}</p>
+            <div className="flex items-center gap-3">
+              <img src={`${import.meta.env.BASE_URL}logo.png`} alt="Sri Sarvam Snacks" className="w-14 h-14 rounded-full object-contain shrink-0" />
+              <div>
+                <h2 className="text-xl font-bold">{company?.company_name ?? 'Sri Sarvam Snacks'}</h2>
+                <p className="text-sm text-stone-600">Manufacturer of South Indian snacks</p>
+                <p className="text-sm text-stone-600">GSTIN: {company?.gstin}</p>
+              </div>
             </div>
             <div className="text-right">
               <p className="font-bold text-emerald-800">TAX INVOICE</p>

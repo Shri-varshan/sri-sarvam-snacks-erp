@@ -276,12 +276,15 @@ export function SalesmanApp() {
       <header className="bg-gradient-to-r from-emerald-800 via-emerald-800 to-teal-800 text-white px-4 py-3.5 sticky top-0 z-20 shadow-lg backdrop-blur-md">
         <div className="max-w-md mx-auto">
           <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm font-bold tracking-tight">{tr(lang, 'fieldOrders')}</p>
-              <p className="text-xs text-emerald-200 flex items-center gap-1.5">
-                <span className={`w-1.5 h-1.5 rounded-full ${online ? 'bg-emerald-300 animate-pulse' : 'bg-amber-400'}`} />
-                {user?.full_name ?? 'Salesman'} · {online ? tr(lang, 'online') : tr(lang, 'offlineMode')}
-              </p>
+            <div className="flex items-center gap-2.5">
+              <img src={`${import.meta.env.BASE_URL}logo.png`} alt="Sri Sarvam Snacks" className="w-9 h-9 rounded-full object-contain bg-white/95 p-0.5 shrink-0" />
+              <div>
+                <p className="text-sm font-bold tracking-tight">{tr(lang, 'fieldOrders')}</p>
+                <p className="text-xs text-emerald-200 flex items-center gap-1.5">
+                  <span className={`w-1.5 h-1.5 rounded-full ${online ? 'bg-emerald-300 animate-pulse' : 'bg-amber-400'}`} />
+                  {user?.full_name ?? 'Salesman'} · {online ? tr(lang, 'online') : tr(lang, 'offlineMode')}
+                </p>
+              </div>
             </div>
             <div className="flex items-center gap-1.5">
               <button

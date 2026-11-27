@@ -235,9 +235,12 @@ export function ProductionApp() {
       <AppBackground accent="amber" />
       <header className="bg-gradient-to-r from-amber-800 via-amber-800 to-orange-800 text-white px-6 py-3.5 sticky top-0 z-20 shadow-lg">
         <div className="max-w-5xl mx-auto flex items-center justify-between">
-          <div>
-            <p className="font-bold tracking-tight">{tr(lang, 'prodFloor')}</p>
-            <p className="text-xs text-amber-200">{tr(lang, 'prodSub')}</p>
+          <div className="flex items-center gap-3">
+            <img src={`${import.meta.env.BASE_URL}logo.png`} alt="Sri Sarvam Snacks" className="w-10 h-10 rounded-full object-contain bg-white/95 p-0.5 shrink-0" />
+            <div>
+              <p className="font-bold tracking-tight">{tr(lang, 'prodFloor')}</p>
+              <p className="text-xs text-amber-200">{tr(lang, 'prodSub')}</p>
+            </div>
           </div>
           <div className="flex items-center gap-2">
             <button

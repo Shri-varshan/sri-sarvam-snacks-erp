@@ -78,9 +78,12 @@ export function OwnerApp() {
       <AppBackground accent="emerald" />
       <header className="bg-gradient-to-r from-emerald-900 via-emerald-900 to-teal-900 text-white px-6 py-3.5 sticky top-0 z-20 shadow-lg">
         <div className="max-w-6xl mx-auto flex items-center justify-between">
-          <div>
-            <p className="font-bold tracking-tight">Sri Sarvam Snacks · Owner Pulse</p>
-            <p className="text-xs text-emerald-200">{dateStr(new Date().toISOString().slice(0, 10))} · Live factory &amp; margin telemetry</p>
+          <div className="flex items-center gap-3">
+            <img src={`${import.meta.env.BASE_URL}logo.png`} alt="Sri Sarvam Snacks" className="w-10 h-10 rounded-full object-contain bg-white/95 p-0.5 shrink-0" />
+            <div>
+              <p className="font-bold tracking-tight">Sri Sarvam Snacks · Owner Pulse</p>
+              <p className="text-xs text-emerald-200">{dateStr(new Date().toISOString().slice(0, 10))} · Live factory &amp; margin telemetry</p>
+            </div>
           </div>
           <div className="flex items-center gap-1.5 bg-black/20 p-1 rounded-xl">
             <button onClick={() => setTab('pulse')} className={`px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all ${tab === 'pulse' ? 'bg-white text-emerald-950 shadow-sm' : 'text-emerald-100 hover:bg-white/10'}`}>Pulse</button>

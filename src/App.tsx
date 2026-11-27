@@ -4,7 +4,7 @@ import { signIn, signOut, Role, isLocalMode, isSandboxSession, setSandboxSession
 import { AppBackground, TiltCard, Button, Alert, Spinner } from '@/components/ui'
 import { MandatoryPasswordGate } from '@/components/ChangePasswordModal'
 import {
-  Store, Smartphone, Receipt, ChefHat, ShieldCheck, TrendingUp,
+  Smartphone, Receipt, ChefHat, ShieldCheck, TrendingUp,
   RotateCcw, ArrowRight, MapPin, PackageCheck, Flame, Eye, EyeOff, Lock, HelpCircle, Sparkles,
 } from 'lucide-react'
 
@@ -159,9 +159,11 @@ function Login() {
           </div>
 
           <div className="flex items-center gap-4">
-            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-600 via-orange-600 to-emerald-800 shadow-[0_14px_34px_-8px_rgba(217,119,6,0.55)] flex items-center justify-center shrink-0">
-              <Store className="w-8 h-8 text-white" />
-            </div>
+            <img
+              src={`${import.meta.env.BASE_URL}logo.png`}
+              alt="Sri Sarvam Snacks logo"
+              className="w-20 h-20 rounded-full object-contain drop-shadow-[0_14px_24px_rgba(120,53,15,0.3)] shrink-0"
+            />
             <div>
               <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-stone-900">
                 Sri Sarvam Snacks
