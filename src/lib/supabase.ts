@@ -1,4 +1,4 @@
-import { createClient } from '@supabase/supabase-js'
+import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { localSupabase, resetLocalDemoDB } from './localBackend'
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
@@ -6,9 +6,48 @@ const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY
 
 export const isLocalMode = import.meta.env.VITE_LOCAL_MODE === 'true' || !supabaseUrl || !supabaseAnonKey
 
-export const supabase = isLocalMode
-  ? (localSupabase as unknown as ReturnType<typeof createClient>)
-  : createClient(supabaseUrl, supabaseAnonKey)
+const SANDBOX_SESSION_KEY = 'sarvam_jury_sandbox_v1'
+
+export function isSandboxSession(): boolean {
+  if (isLocalMode) return true
+  try {
+    return typeof localStorage !== 'undefined' && localStorage.getItem(SANDBOX_SESSION_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+
+export function setSandboxSession(enabled: boolean): void {
+  try {
+    if (typeof localStorage === 'undefined') return
+    if (enabled) localStorage.setItem(SANDBOX_SESSION_KEY, '1')
+    else localStorage.removeItem(SANDBOX_SESSION_KEY)
+  } catch {
+    // ignore storage restriction
+  }
+}
+
+const remoteClient: SupabaseClient | null =
+  !isLocalMode && supabaseUrl && supabaseAnonKey ? createClient(supabaseUrl, supabaseAnonKey) : null
+
+function activeClient(): SupabaseClient {
+  if (isSandboxSession() || !remoteClient) {
+    return localSupabase as unknown as SupabaseClient
+  }
+  return remoteClient
+}
+
+export const supabase = {
+  get auth() {
+    return activeClient().auth
+  },
+  from(table: string) {
+    return activeClient().from(table as never)
+  },
+  rpc(fn: string, args?: Record<string, unknown>) {
+    return activeClient().rpc(fn as never, args as never)
+  },
+} as unknown as SupabaseClient
 
 export { resetLocalDemoDB }
 
@@ -43,7 +82,7 @@ export async function getCurrentUser(): Promise<AppUser | null> {
     .maybeSingle()
   if (error || !data) return null
   if ((data as AppUser).active === false) {
-    await supabase.auth.signOut()
+    await signOut()
     return null
   }
   return data as AppUser
@@ -74,18 +113,18 @@ export async function signIn(identifier: string, password: string, expectedRole?
     .maybeSingle()
 
   if (profErr || !profile) {
-    await supabase.auth.signOut()
+    await signOut()
     throw new Error('No staff profile found for this account')
   }
 
   const appProfile = profile as AppUser
   if (appProfile.active === false) {
-    await supabase.auth.signOut()
+    await signOut()
     throw new Error('This staff account is disabled. Contact Sri Sarvam Snacks Owner or Admin.')
   }
 
   if (expectedRole && appProfile.role !== expectedRole) {
-    await supabase.auth.signOut()
+    await signOut()
     throw new Error(
       `Account "${appProfile.username}" is assigned to ${ROLE_PORTAL_NAME[appProfile.role]}. Select that portal tab above to sign in.`,
     )
@@ -104,7 +143,8 @@ export async function changeMyPassword(newPassword: string): Promise<void> {
 }
 
 export async function signOut() {
-  await supabase.auth.signOut()
+  await activeClient().auth.signOut()
+  setSandboxSession(false)
 }
 
 /** Call a SECURITY DEFINER function; surfaces the Postgres error message. */
