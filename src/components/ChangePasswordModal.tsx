@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { changeMyPassword, signOut, type AppUser } from '@/lib/supabase'
 import { useAuth } from '@/lib/auth'
 import { TiltCard, Button, Alert, AppBackground } from '@/components/ui'
@@ -141,6 +141,16 @@ export function MandatoryPasswordGate({ user }: { user: AppUser }) {
 export function ChangePasswordButton({ className = '' }: { className?: string }) {
   const { user } = useAuth()
   const [open, setOpen] = useState(false)
+
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [open])
+
   if (!user) return null
 
   return (
@@ -149,19 +159,25 @@ export function ChangePasswordButton({ className = '' }: { className?: string })
         type="button"
         onClick={() => setOpen(true)}
         title="Change your password"
+        aria-label="Change your password"
         className={`p-2 rounded-lg transition-colors ${className || 'hover:bg-white/10'}`}
       >
         <KeyRound className="w-4 h-4" />
       </button>
       {open && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-center justify-center p-4 text-stone-900">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="change-pw-title"
+          className="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-center justify-center p-4 text-stone-900"
+        >
           <div className="bg-white rounded-2xl shadow-xl border border-stone-200 w-full max-w-md p-6 space-y-4">
             <div className="flex items-center gap-2.5">
               <div className="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center">
                 <KeyRound className="w-4 h-4" />
               </div>
               <div>
-                <h3 className="font-bold text-stone-900">Change Your Password</h3>
+                <h3 id="change-pw-title" className="font-bold text-stone-900">Change Your Password</h3>
                 <p className="text-xs text-stone-500">Only you know your new password once saved.</p>
               </div>
             </div>

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { Component, Suspense, lazy, useState, type ReactNode } from 'react'
 import { AuthProvider, useAuth } from '@/lib/auth'
 import { signIn, signOut, Role, isLocalMode, isSandboxSession, setSandboxSession, resetLocalDemoDB } from '@/lib/supabase'
 import { AppBackground, TiltCard, Button, Alert, Spinner } from '@/components/ui'
@@ -7,11 +7,36 @@ import {
   Store, Smartphone, Receipt, ChefHat, ShieldCheck, TrendingUp,
   RotateCcw, ArrowRight, MapPin, PackageCheck, Flame, Eye, EyeOff, Lock, HelpCircle, Sparkles,
 } from 'lucide-react'
-import { SalesmanApp } from '@/apps/salesman/SalesmanApp'
-import { AdminApp } from '@/apps/admin/AdminApp'
-import { ProductionApp } from '@/apps/production/ProductionApp'
-import { AuditorApp } from '@/apps/auditor/AuditorApp'
-import { OwnerApp } from '@/apps/owner/OwnerApp'
+
+const SalesmanApp = lazy(() => import('@/apps/salesman/SalesmanApp').then((m) => ({ default: m.SalesmanApp })))
+const AdminApp = lazy(() => import('@/apps/admin/AdminApp').then((m) => ({ default: m.AdminApp })))
+const ProductionApp = lazy(() => import('@/apps/production/ProductionApp').then((m) => ({ default: m.ProductionApp })))
+const AuditorApp = lazy(() => import('@/apps/auditor/AuditorApp').then((m) => ({ default: m.AuditorApp })))
+const OwnerApp = lazy(() => import('@/apps/owner/OwnerApp').then((m) => ({ default: m.OwnerApp })))
+
+class PortalErrorBoundary extends Component<{ children: ReactNode }, { hasError: boolean; message: string }> {
+  constructor(props: { children: ReactNode }) {
+    super(props)
+    this.state = { hasError: false, message: '' }
+  }
+  static getDerivedStateFromError(error: Error) {
+    return { hasError: true, message: error.message }
+  }
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="min-h-screen relative flex items-center justify-center p-6">
+          <AppBackground accent="stone" />
+          <TiltCard className="max-w-md w-full p-6 space-y-4" intensity={2}>
+            <Alert kind="error">Portal error: {this.state.message || 'Unexpected error'}</Alert>
+            <Button onClick={() => window.location.reload()} className="w-full">Reload Sri Sarvam Snacks Portal</Button>
+          </TiltCard>
+        </div>
+      )
+    }
+    return this.props.children
+  }
+}
 
 interface PortalRole {
   id: Role
@@ -450,10 +475,12 @@ function RoleShell() {
     case 'owner': app = <OwnerApp />; break
   }
   return (
-    <>
+    <PortalErrorBoundary>
       {isSandboxSession() && <SandboxTourBar currentUsername={user.username} />}
-      {app}
-    </>
+      <Suspense fallback={<div className="min-h-screen relative flex items-center justify-center"><AppBackground accent="amber" /><Spinner /></div>}>
+        {app}
+      </Suspense>
+    </PortalErrorBoundary>
   )
 }
 

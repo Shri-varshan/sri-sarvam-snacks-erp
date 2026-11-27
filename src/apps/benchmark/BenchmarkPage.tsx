@@ -237,6 +237,7 @@ export function BenchmarkPage() {
             subtitle={`${passCount} of ${checks.length} checks passing`}
             action={<Badge status={passCount === checks.length ? 'ok' : 'warn'} label={passCount === checks.length ? 'ALL PASS' : 'REVIEW'} />}
           />
+          <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead><tr className="text-left text-xs text-stone-500 border-b border-stone-100">
               <th className="px-4 py-2">Check</th><th className="text-right">Expected</th><th className="text-right">Actual</th><th className="text-right px-4">Result</th>
@@ -254,6 +255,7 @@ export function BenchmarkPage() {
               ))}
             </tbody>
           </table>
+          </div>
         </TiltCard>
       )}
     </div>

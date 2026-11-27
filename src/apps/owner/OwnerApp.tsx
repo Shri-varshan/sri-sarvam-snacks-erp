@@ -87,7 +87,7 @@ export function OwnerApp() {
             <button onClick={() => setTab('staff')} className={`px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all ${tab === 'staff' ? 'bg-white text-emerald-950 shadow-sm' : 'text-emerald-100 hover:bg-white/10'}`}>Staff &amp; Access</button>
             <button onClick={() => setTab('benchmark')} className={`px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all ${tab === 'benchmark' ? 'bg-white text-emerald-950 shadow-sm' : 'text-emerald-100 hover:bg-white/10'}`}>Benchmark</button>
             <ChangePasswordButton className="hover:bg-white/10 rounded-lg" />
-            <button onClick={() => signOut().then(() => window.location.reload())} className="p-2 rounded-lg hover:bg-white/10"><LogOut className="w-4 h-4" /></button>
+            <button type="button" onClick={() => signOut().then(() => window.location.reload())} aria-label="Sign out" title="Sign out" className="p-2 rounded-lg hover:bg-white/10"><LogOut className="w-4 h-4" /></button>
           </div>
         </div>
       </header>
@@ -168,7 +168,10 @@ export function OwnerApp() {
             </TiltCard>
 
             <TiltCard intensity={3}>
-              <CardHeader title="Unit economics & margin" subtitle="Cost breakdown out of Rs 50.00 selling price" />
+              <CardHeader
+                title="Unit economics & margin"
+                subtitle={lastRun ? `Cost breakdown out of Rs ${money(Number(lastRun.products?.selling_price ?? 50))} selling price (${lastRun.products?.name ?? 'SKU'})` : 'Cost breakdown per packet'}
+              />
               {lastRun ? (() => {
                 const sell = Number(lastRun.products?.selling_price ?? 50)
                 const good = Math.max(1, Number(lastRun.actual_good_output))

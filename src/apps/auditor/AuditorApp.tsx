@@ -204,7 +204,7 @@ export function AuditorApp() {
           </div>
           <div className="flex items-center gap-1.5">
             <ChangePasswordButton className="hover:bg-white/15 rounded-xl" />
-            <button onClick={() => signOut().then(() => window.location.reload())} className="p-2 rounded-xl hover:bg-white/15 transition-colors"><LogOut className="w-5 h-5" /></button>
+            <button type="button" onClick={() => signOut().then(() => window.location.reload())} aria-label="Sign out" title="Sign out" className="p-2 rounded-xl hover:bg-white/15 transition-colors"><LogOut className="w-5 h-5" /></button>
           </div>
         </div>
       </header>

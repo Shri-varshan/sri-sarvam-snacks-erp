@@ -36,6 +36,7 @@ export function ProductionApp() {
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
+  const [busy, setBusy] = useState(false)
   const [lang, setLang] = useState<Lang>(() => getSavedLang())
 
   const toggleLang = () => {
@@ -163,7 +164,12 @@ export function ProductionApp() {
 
   const submitRun = async () => {
     setError(null); setSuccess(null)
-    if (!product) return
+    if (!product || busy) return
+    if (!(Number(actualOutput) > 0)) {
+      setError('Good packets produced must be greater than zero')
+      return
+    }
+    setBusy(true)
     try {
       const convertedActuals = Object.entries(actuals).map(([item_id, q]) => {
         const it = items.find((i) => i.id === item_id)
@@ -189,11 +195,19 @@ export function ProductionApp() {
       setTab('runs')
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not save run')
+    } finally {
+      setBusy(false)
     }
   }
 
   const submitPurchase = async () => {
     setError(null); setSuccess(null)
+    if (busy) return
+    if (!(Number(purQty) > 0) || !(Number(purRate) >= 0)) {
+      setError('Enter a valid positive quantity and non-negative rate')
+      return
+    }
+    setBusy(true)
     try {
       const it = items.find((i) => i.id === purItemId)
       const unit = purUnit || it?.base_unit || 'kg'
@@ -211,6 +225,8 @@ export function ProductionApp() {
       await load()
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not record purchase')
+    } finally {
+      setBusy(false)
     }
   }
 
@@ -232,7 +248,7 @@ export function ProductionApp() {
               {lang === 'en' ? 'தமிழ்' : 'EN'}
             </button>
             <ChangePasswordButton className="hover:bg-white/15 rounded-xl" />
-            <button onClick={() => signOut().then(() => window.location.reload())} className="p-2 rounded-xl hover:bg-white/15 transition-colors"><LogOut className="w-5 h-5" /></button>
+            <button type="button" onClick={() => signOut().then(() => window.location.reload())} aria-label="Sign out" title="Sign out" className="p-2 rounded-xl hover:bg-white/15 transition-colors"><LogOut className="w-5 h-5" /></button>
           </div>
         </div>
       </header>
@@ -431,7 +447,7 @@ export function ProductionApp() {
                 )
               })()}
               <div className="px-4 pb-4">
-                <Button onClick={submitRun}>{tr(lang, 'saveRun')}</Button>
+                <Button onClick={submitRun} disabled={busy}>{busy ? 'Saving...' : tr(lang, 'saveRun')}</Button>
               </div>
             </Card>
           </div>
@@ -556,7 +572,7 @@ export function ProductionApp() {
                   </div>
                 )
               })()}
-              <Button onClick={submitPurchase} disabled={!purItemId || !purQty || !purRate}>{tr(lang, 'savePurchase')}</Button>
+              <Button onClick={submitPurchase} disabled={busy || !purItemId || !purQty || !purRate}>{busy ? 'Saving...' : tr(lang, 'savePurchase')}</Button>
             </div>
           </Card>
         )}

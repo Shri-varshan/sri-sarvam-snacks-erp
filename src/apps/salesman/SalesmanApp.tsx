@@ -292,7 +292,7 @@ export function SalesmanApp() {
                 {lang === 'en' ? 'தமிழ்' : 'EN'}
               </button>
               <ChangePasswordButton className="hover:bg-white/15 rounded-xl" />
-              <button onClick={() => signOut().then(() => window.location.reload())} className="p-2 rounded-xl hover:bg-white/15 transition-colors">
+              <button type="button" onClick={() => signOut().then(() => window.location.reload())} aria-label="Sign out" title="Sign out" className="p-2 rounded-xl hover:bg-white/15 transition-colors">
                 <LogOut className="w-5 h-5" />
               </button>
             </div>
@@ -372,8 +372,9 @@ export function SalesmanApp() {
             </Card>
 
             <Card className="p-4">
-              <label className="block text-sm font-medium text-stone-700 mb-1">{tr(lang, 'customer')}</label>
+              <label htmlFor="salesman-customer-select" className="block text-sm font-medium text-stone-700 mb-1">{tr(lang, 'customer')}</label>
               <select
+                id="salesman-customer-select"
                 value={customerId}
                 onChange={(e) => setCustomerId(e.target.value)}
                 className="w-full border border-stone-300 rounded-lg px-3 py-2.5 text-sm bg-white"
@@ -397,17 +398,18 @@ export function SalesmanApp() {
                     </p>
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <button onClick={() => setQty(p.id, -1)} className="w-9 h-9 rounded-xl border border-stone-300 bg-white flex items-center justify-center active:scale-95 transition-transform">
+                    <button type="button" onClick={() => setQty(p.id, -1)} aria-label={`Decrease quantity for ${p.name}`} className="w-9 h-9 rounded-xl border border-stone-300 bg-white flex items-center justify-center active:scale-95 transition-transform">
                       <Minus className="w-4 h-4" />
                     </button>
                     <input
                       type="number"
                       min="0"
+                      aria-label={`Quantity for ${p.name}`}
                       value={cart[p.id] ?? 0}
                       onChange={(e) => setExactQty(p.id, Number(e.target.value))}
                       className="w-14 h-9 text-center font-bold tabular-nums border border-stone-300 rounded-xl bg-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600"
                     />
-                    <button onClick={() => setQty(p.id, 1)} className="w-9 h-9 rounded-xl bg-emerald-700 text-white flex items-center justify-center active:scale-95 transition-transform shadow-sm">
+                    <button type="button" onClick={() => setQty(p.id, 1)} aria-label={`Increase quantity for ${p.name}`} className="w-9 h-9 rounded-xl bg-emerald-700 text-white flex items-center justify-center active:scale-95 transition-transform shadow-sm">
                       <Plus className="w-4 h-4" />
                     </button>
                   </div>

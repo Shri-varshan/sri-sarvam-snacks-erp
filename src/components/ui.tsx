@@ -10,7 +10,7 @@ export function AppBackground({ accent = 'emerald' }: { accent?: 'emerald' | 'am
   }[accent]
 
   return (
-    <div className="fixed inset-0 -z-10 overflow-hidden pointer-events-none print:hidden">
+    <div aria-hidden="true" className="fixed inset-0 -z-10 overflow-hidden pointer-events-none print:hidden">
       <div className="absolute inset-0 bg-gradient-to-br from-stone-50 via-white to-stone-100" />
       <div className="absolute inset-0 bg-grid-pattern opacity-80" />
       <div className={`ambient-orb absolute -top-28 -left-24 w-96 h-96 rounded-full blur-3xl animate-float-slow ${orbColors[0]}`} />
@@ -155,7 +155,7 @@ export function Alert({ kind, children }: { kind: 'error' | 'success' | 'info' |
     info: 'bg-sky-50/90 border-sky-200 border-l-4 border-l-sky-500 text-sky-900',
     warn: 'bg-amber-50/90 border-amber-200 border-l-4 border-l-amber-500 text-amber-950',
   }
-  return <div className={`rounded-xl border px-4 py-3 text-sm shadow-sm animate-fade-up ${styles[kind]}`}>{children}</div>
+  return <div role={kind === 'error' ? 'alert' : 'status'} className={`rounded-xl border px-4 py-3 text-sm shadow-sm animate-fade-up ${styles[kind]}`}>{children}</div>
 }
 
 export function Stat({

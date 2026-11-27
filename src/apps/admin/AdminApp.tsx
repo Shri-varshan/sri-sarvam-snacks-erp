@@ -181,7 +181,7 @@ export function AdminApp() {
               <span className="text-stone-300">Due: <b className="text-emerald-300">Rs {money(outstanding)}</b></span>
             </div>
             <ChangePasswordButton className="hover:bg-white/15" />
-            <button onClick={() => signOut().then(() => window.location.reload())} className="p-2 rounded-xl hover:bg-white/15 transition-colors"><LogOut className="w-5 h-5" /></button>
+            <button type="button" onClick={() => signOut().then(() => window.location.reload())} aria-label="Sign out" title="Sign out" className="p-2 rounded-xl hover:bg-white/15 transition-colors"><LogOut className="w-5 h-5" /></button>
           </div>
         </div>
       </header>
@@ -252,6 +252,7 @@ export function AdminApp() {
                       </div>
                     </div>
                     <OrderStepper status={o.status} />
+                    <div className="overflow-x-auto">
                     <table className="w-full text-sm">
                       <thead><tr className="text-left text-xs text-stone-500 border-b border-stone-100">
                         <th className="py-1.5">Product</th><th>Qty</th><th>Rate</th><th>Amount</th>
@@ -310,6 +311,7 @@ export function AdminApp() {
                         )}</td><td /></tr>
                       </tbody>
                     </table>
+                    </div>
                     {o.status === 'submitted' && anyShort && (
                       <Alert kind="warn">
                         Finished-goods stock does not cover this order. Approve will be blocked until production adds stock, or reject it.

@@ -448,3 +448,104 @@ test('staff provisioning issues temp credentials, requires password change, and 
   const denied = await sb.auth.signInWithPassword({ email: 'ravi_tn@sarvamsnacks.in', password: 'RaviPrivate#99' })
   assert.ok(denied.error !== null)
 })
+
+test('hard run: multi-product batches, overpayment/over-dispatch guards, settings update & full hash-chain integrity', async () => {
+  const sb = setupFreshLocalBackend()
+  const { computeMovementHash } = loadBundle('src/lib/sha256.ts')
+
+  // 1. Update shop settings cleanly as owner and block salesman
+  await loginAs(sb, 'salesman_a')
+  const deniedSet = await sb.rpc('fn_update_settings', {
+    p_company_name: 'Hacked', p_gstin: '33', p_state_code: '33', p_tolerance: 3,
+  })
+  assert.match(deniedSet.error.message, /Only admin or owner/)
+
+  await loginAs(sb, 'owner')
+  const okSet = await sb.rpc('fn_update_settings', {
+    p_company_name: 'Sri Sarvam Snacks', p_gstin: '33AABCS1429B1ZX', p_state_code: '33', p_tolerance: 4.5,
+  })
+  assert.equal(okSet.error, null)
+  const { data: cfg } = await sb.from('settings').select('*').eq('id', 1).maybeSingle()
+  assert.equal(cfg.variance_tolerance_pct, 4.5)
+
+  // 2. Run two different South Indian snack products in production
+  const { data: items } = await sb.from('items').select('id, name')
+  const { data: prods } = await sb.from('products').select('id, name')
+  const { data: customers } = await sb.from('customers').select('id, name')
+  const prodId = (n) => prods.find((p) => p.name === n).id
+  const itemId = (n) => items.find((i) => i.name === n).id
+  const custId = (n) => customers.find((c) => c.name === n).id
+
+  await loginAs(sb, 'production')
+  const runMysore = await sb.rpc('fn_create_production_run', {
+    p_product: prodId('Ghee Mysore Pak 250g'),
+    p_run_date: '2026-11-27',
+    p_actual_output: 100,
+    p_damaged: 0,
+    p_cartons: 8,
+    p_labour: 900,
+    p_power_gas: 400,
+    p_other: 100,
+    p_actuals: [
+      { item_id: itemId('Besan (Gram Flour)'), actual_qty: 10 },
+      { item_id: itemId('Pure Cow Ghee'), actual_qty: 8 },
+      { item_id: itemId('Cardamom & Jaggery Mix'), actual_qty: 12 },
+      { item_id: itemId('250g Sweet Box'), actual_qty: 100 },
+      { item_id: itemId('Carton (20 packets)'), actual_qty: 8 },
+    ],
+  })
+  assert.equal(runMysore.error, null)
+
+  // 3. Multi-line order for Anbu Super Market (Trichy) + over-dispatch guard + overpayment guard
+  await loginAs(sb, 'salesman_a')
+  const ordRes = await sb.rpc('fn_submit_order', {
+    p_customer: custId('Anbu Super Market (Trichy)'),
+    p_lines: [
+      { product_id: prodId('Ghee Mysore Pak 250g'), qty: 20 },
+      { product_id: prodId('Madras Mixture 200g'), qty: 30 },
+    ],
+    p_idempotency_key: 'hard-multi-sku-1',
+  })
+  assert.equal(ordRes.error, null)
+
+  await loginAs(sb, 'admin')
+  assert.equal((await sb.rpc('fn_approve_order', { p_order: ordRes.data })).error, null)
+  const invRes = await sb.rpc('fn_create_invoice', { p_order: ordRes.data })
+  assert.equal(invRes.error, null)
+  const invId = invRes.data
+
+  // Try over-dispatching beyond invoice qty (should reject)
+  const overDisp = await sb.rpc('fn_record_dispatch', {
+    p_invoice: invId,
+    p_lines: [{ product_id: prodId('Ghee Mysore Pak 250g'), qty: 999 }],
+  })
+  assert.ok(overDisp.error !== null)
+
+  // Dispatch exact invoice qty cleanly
+  assert.equal((await sb.rpc('fn_record_dispatch', { p_invoice: invId })).error, null)
+
+  // Try overpaying beyond invoice total
+  const { data: invRow } = await sb.from('invoices').select('total').eq('id', invId).maybeSingle()
+  const overPay = await sb.rpc('fn_record_payment', {
+    p_invoice: invId,
+    p_amount: Number(invRow.total) + 50,
+    p_mode: 'upi',
+  })
+  assert.match(overPay.error.message, /exceeds/)
+
+  // Exact payment succeeds; cancelling paid invoice must fail
+  assert.equal((await sb.rpc('fn_record_payment', { p_invoice: invId, p_amount: Number(invRow.total), p_mode: 'upi' })).error, null)
+  const cancelPaid = await sb.rpc('fn_cancel_invoice', { p_invoice: invId, p_reason: 'test' })
+  assert.match(cancelPaid.error.message, /recorded payments/)
+
+  // 4. Verify complete SHA-256 chain integrity across all movements created in this stress run
+  await loginAs(sb, 'auditor')
+  const { data: allMoves } = await sb.from('stock_movements').select('*').order('created_at')
+  assert.ok(allMoves.length >= 20)
+  let prev = 'GENESIS'
+  for (const m of allMoves) {
+    assert.equal(m.prev_hash, prev)
+    assert.equal(m.row_hash, computeMovementHash(m))
+    prev = m.row_hash
+  }
+})
