@@ -16,7 +16,8 @@ export const pct = (v: number | string | null | undefined): string => {
 
 export const dateStr = (v: string | null | undefined): string => {
   if (!v) return '-'
-  return new Date(v + 'T00:00:00').toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
+  const d = v.includes('T') ? new Date(v) : new Date(v + 'T00:00:00')
+  return isNaN(d.getTime()) ? '-' : d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
 }
 
 export const dateTimeStr = (v: string | null | undefined): string => {
